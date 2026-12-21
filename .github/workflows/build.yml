@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak proyek
+        run: unzip -o project.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Ambil JSBSim
+        run: |
+          git clone --depth 1 --branch v1.2.0 https://github.com/JSBSim-Team/jsbsim.git app/src/main/cpp/jsbsim
+          A=app/src/main/assets/jsbsim
+          mkdir -p $A/aircraft
+          cp -r app/src/main/cpp/jsbsim/aircraft/c172x $A/aircraft/
+          cp -r app/src/main/cpp/jsbsim/engine $A/
+          cp -r app/src/main/cpp/jsbsim/systems $A/
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlightSim-APK
+          path: app/build/outputs/apk/debug/*.apk
+          
