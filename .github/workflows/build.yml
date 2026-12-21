@@ -24,6 +24,9 @@ jobs:
           cp -r app/src/main/cpp/jsbsim/aircraft/c172x $A/aircraft/
           cp -r app/src/main/cpp/jsbsim/engine $A/
           cp -r app/src/main/cpp/jsbsim/systems $A/
+          # perbaikan untuk Android: header socket + lewati utilitas
+          sed -i 's|#include <netdb.h>|#include <netdb.h>\n  #include <sys/socket.h>\n  #include <netinet/in.h>\n  #include <arpa/inet.h>|' app/src/main/cpp/jsbsim/src/input_output/FGfdmSocket.h
+          sed -i 's|^add_subdirectory(utils)|#add_subdirectory(utils)|' app/src/main/cpp/jsbsim/CMakeLists.txt
       - name: Build APK
         shell: bash
         run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
